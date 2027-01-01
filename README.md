@@ -4,9 +4,9 @@
 
 **Would your release pipeline ship version 2.9.0 over 2.10.0?** Test it with two small ZIPs. Each archive contains a fictional WordPress plugin called Field Notes. You can reproduce a packaging mistake without sharing a client's code or setting up a WordPress site.
 
-WP Release Lab generates 24 named cases, including seven clean controls. Use the ZIPs with any packaging tool, or run the included comparison against [WP Release Check](https://github.com/HafizMohsinRaza/wp-release-check). Everything runs locally with Python 3.10 or newer and the standard library.
+WP Release Lab generates 25 named cases, including seven clean controls. Use the ZIPs with any packaging tool, or run the included comparison against [WP Release Check](https://github.com/HafizMohsinRaza/wp-release-check). Everything runs locally with Python 3.10 or newer and the standard library.
 
-[Read the results without installing anything](https://github.com/HafizMohsinRaza/wp-release-lab/actions/runs/53059648439) · [Contribute a missing-version case](https://github.com/HafizMohsinRaza/wp-release-lab/issues/1) · [Share a packaging example](https://github.com/HafizMohsinRaza/wp-release-check/issues/1)
+[Read the results without installing anything](https://github.com/HafizMohsinRaza/wp-release-lab/actions/workflows/compare.yml) · [Contribute a case](#contribute-a-case) · [Share a packaging example](https://github.com/HafizMohsinRaza/wp-release-check/issues/1)
 
 ## Run the lab against a real checker
 
@@ -18,7 +18,7 @@ python lab.py --checker checker/wp_release_check.py --case downgrade
 python lab.py --checker checker/wp_release_check.py
 ```
 
-Look for `Checker matched 1/1 cases` and then `Checker matched 24/24 cases`. The lab succeeds when the checker blocks the downgrade for the right reason. The commands below show how to inspect the two ZIPs yourself.
+Look for `Checker matched 1/1 cases` and then `Checker matched 25/25 cases`. The lab succeeds when the checker blocks the downgrade for the right reason. The commands below show how to inspect the two ZIPs yourself.
 
 ## Reproduce the downgrade
 
@@ -50,7 +50,8 @@ ERROR DOWNGRADE Version '2.9.0' is older than previous release '2.10.0'.
 | 2.9.0 replaces 2.10.0 | Allowed in error | Blocked with DOWNGRADE |
 | CSS changes without a new version | Blocked with BUMP | Blocked with BUMP |
 | PHP minimum rises under strict policy | Blocked with MINIMUM | Blocked with MINIMUM |
-| **Cases matching the expected result** | **23 of 24** | **24 of 24** |
+| Plugin name present but Version header missing | Blocked with VERSION | Blocked with VERSION |
+| **Cases matching the expected result** | **24 of 25** | **25 of 25** |
 
 [Open a workflow run](https://github.com/HafizMohsinRaza/wp-release-lab/actions/workflows/compare.yml) for the complete comparison. Each job runs the same fixtures on two fixed checker revisions, [v0.1.0](https://github.com/HafizMohsinRaza/wp-release-check/commit/f2dc962f54bab4beba62ee775d871fddcb7e9b99) and [v0.2.0](https://github.com/HafizMohsinRaza/wp-release-check/commit/944dbc58f55e0d80ed4ae562f671072ac70d71cc).
 

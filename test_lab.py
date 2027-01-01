@@ -40,6 +40,18 @@ class LabTests(unittest.TestCase):
         self.assertEqual(cases["upgrade"].previous, cases["downgrade"].candidate)
         self.assertNotEqual(cases["upgrade"].candidate, cases["upgrade"].previous)
 
+    def test_missing_version_removes_only_the_main_version_line(self):
+        cases = {c.name: c for c in self.cases}
+        clean = cases["clean"].candidate
+        missing = cases["missing-version"]
+        main = "field-notes/field-notes.php"
+        lines = clean[main].splitlines(keepends=True)
+        versions = [line for line in lines if line.startswith("Version:")]
+        self.assertEqual(len(versions), 1)
+        lines.remove(versions[0])
+        self.assertEqual(missing.candidate, {**clean, main: "".join(lines)})
+        self.assertEqual(missing.expected, ("error:VERSION",))
+
     def test_strict_changes_only_the_exit_policy(self):
         index = {r["name"]: r for r in lab.build(self.root, self.cases)}
         normal, strict = index["php-floor"], index["strict-floor"]
