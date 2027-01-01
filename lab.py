@@ -62,6 +62,8 @@ def cases():
              edit(readme, "6.8", "6.1"), ("error:TESTED",)),
         Case("version", "Release tag differs from ZIP metadata", a,
              ("error:EXPECTED",), flags=("--expect-version", "2.11.0")),
+        Case("missing-version", "Main file lacks a Version header",
+             edit(main, "Version: 2.10.0\n", ""), ("error:VERSION",)),
         Case("no-header", "Main file lacks a plugin name", edit(main, "Plugin Name:", "Title:"),
              ("error:MAIN",)),
         Case("two-headers", "Two top-level plugins", {**a, "field-notes/old.php": a[main]},
