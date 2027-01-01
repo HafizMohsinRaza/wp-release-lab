@@ -6,6 +6,20 @@
 
 WP Release Lab generates 24 named cases, including seven clean controls. Use the ZIPs with any packaging tool, or run the included comparison against [WP Release Check](https://github.com/HafizMohsinRaza/wp-release-check). Everything runs locally with Python 3.10 or newer and the standard library.
 
+[Read the results without installing anything](https://github.com/HafizMohsinRaza/wp-release-lab/actions/runs/53059648439) · [Contribute a missing-version case](https://github.com/HafizMohsinRaza/wp-release-lab/issues/1) · [Share a packaging example](https://github.com/HafizMohsinRaza/wp-release-check/issues/1)
+
+## Run the lab against a real checker
+
+From the lab directory, get a pinned release of [WP Release Check](https://github.com/HafizMohsinRaza/wp-release-check) and run the downgrade case. These commands assume a fresh checkout of the lab. On Windows you can use `py` instead of `python`.
+
+```sh
+git clone --depth 1 --branch v0.2.0 https://github.com/HafizMohsinRaza/wp-release-check.git checker
+python lab.py --checker checker/wp_release_check.py --case downgrade
+python lab.py --checker checker/wp_release_check.py
+```
+
+Look for `Checker matched 1/1 cases` and then `Checker matched 24/24 cases`. The lab succeeds when the checker blocks the downgrade for the right reason. The commands below show how to inspect the two ZIPs yourself.
+
 ## Reproduce the downgrade
 
 From a checkout of this repository, run this command in a terminal. Replace `python` with `py` on Windows if needed.
@@ -16,10 +30,10 @@ python lab.py --case downgrade --export example
 
 Give your release tool `example/downgrade/candidate.zip` (2.9.0) as the proposed build and `example/downgrade/previous.zip` (2.10.0) as the installed version. It should block this release. Repeat with `--case upgrade` and a fresh output folder for the opposite direction. That release should pass.
 
-For WP Release Check, use a trusted local copy of the script.
+With the checkout from the quick start, inspect the downgrade directly.
 
 ```sh
-python wp_release_check.py example/downgrade/candidate.zip --previous example/downgrade/previous.zip
+python checker/wp_release_check.py example/downgrade/candidate.zip --previous example/downgrade/previous.zip
 ```
 
 Version 0.2.0 returns exit code 1 and prints this finding.
