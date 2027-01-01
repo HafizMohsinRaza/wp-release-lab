@@ -1,0 +1,44 @@
+name: Compare WordPress releases
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: ${{ matrix.os }} / Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.10', '3.14']
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Check repeatability and error handling
+        run: python -m unittest -v test_lab
+      - name: Fetch WP Release Check v0.1.0
+        uses: actions/checkout@v6
+        with:
+          repository: HafizMohsinRaza/wp-release-check
+          ref: f2dc962f54bab4beba62ee775d871fddcb7e9b99
+          path: older
+          persist-credentials: false
+      - name: Fetch WP Release Check v0.2.0
+        uses: actions/checkout@v6
+        with:
+          repository: HafizMohsinRaza/wp-release-check
+          ref: 944dbc58f55e0d80ed4ae562f671072ac70d71cc
+          path: newer
+          persist-credentials: false
+      - name: Compare both checkers on identical inputs
+        shell: bash
+        run: |
+          set -o pipefail
+          echo "## WP Release Check v0.1.0 (Baseline) vs v0.2.0 (Checker)" >> "$GITHUB_STEP_SUMMARY"
+          python lab.py --baseline older/wp_release_check.py --checker newer/wp_release_check.py | tee -a "$GITHUB_STEP_SUMMARY"
